@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStoreDB - Banco de Dados na Prática</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #1e3a5f;
+            --color-accent: #ff6b35;
+            --color-success: #2ecc71;
+            --color-warning: #f39c12;
+            --color-danger: #e74c3c;
+            --color-light: #f5f5f5;
+            --color-gray: #95a5a6;
+            --color-text: #2c3e50;
+            --color-white: #ffffff;
+            
+            --font-display: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+            
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-body);
+            background: var(--color-light);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .slides-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: var(--color-white);
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: var(--spacing-lg);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            position: static;
+            overflow-y: auto;
+        }
+
+        /* Slides de conteúdo com align à esquerda */
+        .slide.content {
+            text-align: left;
+            justify-content: flex-start;
+            padding-top: var(--spacing-xl);
+        }
+
+        .slide-title {
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-lg);
+            font-family: var(--font-display);
+        }
+
+        .slide-subtitle {
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            color: var(--color-gray);
+            margin-bottom: var(--spacing-md);
+            font-weight: 400;
+        }
+
+        .slide-content {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .slide-content h3 {
+            font-size: clamp(1.25rem, 3vw, 1.75rem);
+            color: var(--color-primary);
+            margin: var(--spacing-md) 0 var(--spacing-sm) 0;
+            margin-top: var(--spacing-lg);
+        }
+
+        .slide-content p {
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            margin-bottom: var(--spacing-md);
+            line-height: 1.8;
+        }
+
+        .slide-content ul {
+            list-style: none;
+            margin: var(--spacing-md) 0;
+        }
+
+        .slide-content li {
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            margin: var(--spacing-sm) 0;
+            padding-left: var(--spacing-lg);
+            position: relative;
+        }
+
+        .slide-content li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-size: 1.2em;
+        }
+
+        .code-block {
+            background: var(--color-primary);
+            color: #e8f5e9;
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: clamp(0.75rem, 2vw, 0.95rem);
+            overflow-x: auto;
+            margin: var(--spacing-md) 0;
+            border-left: 4px solid var(--color-accent);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .code-label {
+            font-size: 0.85rem;
+            color: var(--color-gray);
+            margin-top: var(--spacing-sm);
+            font-style: italic;
+        }
+
+        .highlight-box {
+            background: #fff9e6;
+            border-left: 4px solid var(--color-warning);
+            padding: var(--spacing-md);
+            margin: var(--spacing-md) 0;
+            border-radius: 4px;
+        }
+
+        .highlight-box strong {
+            color: var(--color-warning);
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid var(--color-success);
+            padding: var(--spacing-md);
+            margin: var(--spacing-md) 0;
+            border-radius: 4px;
+        }
+
+        .danger-box {
+            background: #ffebee;
+            border-left: 4px solid var(--color-danger);
+            padding: var(--spacing-md);
+            margin: var(--spacing-md) 0;
+            border-radius: 4px;
+        }
+
+        .slide-hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .logo-placeholder {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--color-white);
+            margin-bottom: var(--spacing-lg);
+            font-weight: 700;
+        }
+
+        .slide-hero .slide-title {
+            font-size: clamp(2.5rem, 10vw, 4rem);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .slide-hero .slide-subtitle {
+            font-size: clamp(1.1rem, 4vw, 1.8rem);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .slide-hero .meta {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--color-gray);
+            margin-top: var(--spacing-xl);
+        }
+
+        /* Índice */
+        .index-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+            margin: var(--spacing-md) 0;
+        }
+
+        .index-item {
+            background: linear-gradient(135deg, var(--color-primary), #2d5a8e);
+            color: var(--color-white);
+            padding: var(--spacing-md);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .index-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(30, 58, 95, 0.3);
+        }
+
+        .index-item.active {
+            border-color: var(--color-accent);
+            background: linear-gradient(135deg, var(--color-accent), #ff8555);
+        }
+
+        .index-item-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .index-item-title {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        /* Tabelas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: var(--spacing-md) 0;
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+        }
+
+        th {
+            background: var(--color-primary);
+            color: var(--color-white);
+            padding: var(--spacing-sm);
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            border-bottom: 1px solid var(--color-light);
+            padding: var(--spacing-sm);
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        /* Footer de navegação */
+        .nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--color-primary);
+            color: var(--color-white);
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .nav-button {
+            background: var(--color-accent);
+            color: var(--color-white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: var(--font-body);
+        }
+
+        .nav-button:hover {
+            background: #ff5a1f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .nav-button:disabled {
+            background: var(--color-gray);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .slide-counter {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .index-toggle {
+            background: var(--color-accent);
+            color: var(--color-white);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: var(--font-body);
+        }
+
+        .index-toggle:hover {
+            background: #ff5a1f;
+        }
+
+        /* Modal de índice */
+        .index-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md);
+        }
+
+        .index-modal.active {
+            display: flex;
+        }
+
+        .index-modal-content {
+            background: var(--color-white);
+            border-radius: 12px;
+            padding: var(--spacing-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .index-modal-close {
+            background: var(--color-accent);
+            color: var(--color-white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .index-modal-close:hover {
+            background: #ff5a1f;
+        }
+
+        /* Divisão entre blocos */
+        .slide.bloco-divisor {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #2d5a8e 100%);
+            color: var(--color-white);
+        }
+
+        .slide.bloco-divisor .slide-title {
+            color: var(--color-accent);
+            font-size: clamp(2.5rem, 12vw, 5rem);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .slide.bloco-divisor .slide-subtitle {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+        }
+
+        .bloco-badge {
+            display: inline-block;
+            background: var(--color-accent);
+            color: var(--color-white);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: var(--spacing-xl) 0;
+        }
+
+        .bloco-info {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 2;
+            margin-top: var(--spacing-xl);
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .slide {
+                padding: var(--spacing-md);
+            }
+
+            .nav-footer {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                width: 100%;
+            }
+
+            .index-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .slide-content h3 {
+                margin-top: var(--spacing-md);
+            }
+
+            .code-block {
+                font-size: 0.75rem;
+                padding: var(--spacing-sm);
+            }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --spacing-lg: 1.5rem;
+                --spacing-xl: 2rem;
+            }
+
+            .slide {
+                padding: var(--spacing-md);
+            }
+
+            .slide-title {
+                font-size: 1.75rem;
+            }
+
+            .code-block {
+                font-size: 0.7rem;
+                padding: var(--spacing-sm);
+                margin: var(--spacing-sm) 0;
+            }
+
+            .slide-content h3 {
+                font-size: 1.25rem;
+                margin-top: var(--spacing-md);
+            }
+
+            .slide-content li {
+                padding-left: var(--spacing-md);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .nav-footer,
+            .index-modal {
+                display: none;
+            }
+
+            .slide {
+                page-break-after: always;
+                opacity: 1;
+                position: static;
+            }
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .slide.active {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* Efeito visual de diferenciação entre seções */
+        .slide.section-intro {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #2d5a8e 100%);
+            color: var(--color-white);
+        }
+
+        .slide.section-intro .slide-title {
+            color: var(--color-accent);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .slide.section-intro .slide-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slides-wrapper" id="slidesWrapper">
+            <!-- Slide 1: Abertura -->
+            <div class="slide active slide-hero">
+                <div class="logo-placeholder">DB</div>
+                <h1 class="slide-title">TechStoreDB</h1>
+                <p class="slide-subtitle">Banco de Dados na Prática</p>
+                <p class="slide-subtitle" style="color: var(--color-accent); margin-top: var(--spacing-xl);">Sistema de Vendas de Produtos de Tecnologia</p>
+                <div class="meta">
+                    <p><strong>Professor:</strong> Reinaldo Rodrigues</p>
+                    <p><strong>Ambiente:</strong> MySQL / MySQL Workbench</p>
+                    <p style="margin-top: var(--spacing-md); font-size: 0.95rem; color: var(--color-gray);">Navegue com ← → ou use o Índice</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Índice Principal -->
+            <div class="slide slide-hero">
+                <div class="slide-content">
+                    <h1 class="slide-title">Conteúdo da Aula</h1>
+                    <p class="slide-subtitle" style="text-align: center; margin-bottom: var(--spacing-lg);">A aula é dividida em 2 blocos de 1h30m cada</p>
+                    <div class="index-grid" id="indexPreview">
+                        <div class="index-item" data-slide="3">
+                            <span class="index-item-number">1</span>
+                            <span class="index-item-title">Conceitos Fundamentais</span>
+                        </div>
+                        <div class="index-item" data-slide="5">
+                            <span class="index-item-number">2</span>
+                            <span class="index-item-title">Estrutura do Projeto</span>
+                        </div>
+                        <div class="index-item" data-slide="7">
+                            <span class="index-item-number">3</span>
+                            <span class="index-item-title">Preparação do Ambiente</span>
+                        </div>
+                        <div class="index-item" data-slide="9">
+                            <span class="index-item-number">4</span>
+                            <span class="index-item-title">Criação de Tabelas</span>
+                        </div>
+                        <div class="index-item" data-slide="13">
+                            <span class="index-item-number">5</span>
+                            <span class="index-item-title">Inserção e Consultas</span>
+                        </div>
+                        <div class="index-item" data-slide="18">
+                            <span class="index-item-number">6</span>
+                            <span class="index-item-title">Filtros Avançados</span>
+                        </div>
+                        <div class="index-item" data-slide="23">
+                            <span class="index-item-number">7</span>
+                            <span class="index-item-title">Consultas Complexas</span>
+                        </div>
+                        <div class="index-item" data-slide="28">
+                            <span class="index-item-number">8</span>
+                            <span class="index-item-title">Alteração e Segurança</span>
+                        </div>
+                        <div class="index-item" data-slide="32">
+                            <span class="index-item-number">9</span>
+                            <span class="index-item-title">Boas Práticas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== PARTE 1 ==================== -->
+
+            <!-- Slide 3: Conceitos Fundamentais - Parte 1 -->
+            <div class="slide content slide-hero" style="justify-content: flex-start; padding-top: var(--spacing-lg);">
+                <div class="slide-content">
+                    <h2 class="slide-title">Conceitos Fundamentais</h2>
+                    <h3>O que é um Banco de Dados?</h3>
+                    <p>Um <strong>banco de dados</strong> é um conjunto organizado de informações armazenadas de forma estruturada. Diferente de um simples arquivo, ele permite organizar, relacionar, proteger, consultar e transformar dados em informação útil para tomada de decisão.</p>
+                    
+                    <h3 style="margin-top: var(--spacing-lg);">Componentes Principais</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Termo</th>
+                                <th>Explicação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Tabela</strong></td>
+                                <td>Estrutura formada por linhas e colunas. Representa um assunto (clientes, produtos, vendas)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Campo/Coluna</strong></td>
+                                <td>Representa uma característica (nome, preço, cidade, data)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Registro/Linha</strong></td>
+                                <td>Uma ocorrência dentro da tabela (um cliente, um produto)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SQL</strong></td>
+                                <td>Linguagem usada para criar, consultar e administrar dados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="success-box">
+                        <strong>✓ Ideia Central:</strong> Dados precisam ser separados por assunto. Os dados de clientes ficam em Clientes, de produtos em Produtos. Isso evita repetição e facilita manutenção.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Chaves -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Chaves: Identidade e Relacionamentos</h2>
+                    
+                    <h3>Chave Primária (PRIMARY KEY)</h3>
+                    <p>A chave primária identifica cada registro de forma <strong>única</strong>. Não pode repetir e não deve ser nula.</p>
+                    <div class="code-block">IdCliente INT PRIMARY KEY AUTO_INCREMENT</div>
+                    <p class="code-label">Exemplo: Cada cliente precisa ter um código próprio e diferente</p>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Chave Estrangeira (FOREIGN KEY)</h3>
+                    <p>A chave estrangeira cria uma ligação entre duas tabelas, garantindo integridade dos dados.</p>
+                    <div class="code-block">FOREIGN KEY (IdCliente) REFERENCES Clientes(IdCliente)</div>
+                    <p class="code-label">Exemplo: Uma venda não pode ser criada para um cliente que não existe</p>
+
+                    <div class="highlight-box">
+                        <strong>⚠ Por que é importante?</strong> A chave estrangeira protege os dados. Impede que você crie uma venda para um cliente inexistente ou delete um cliente que possui vendas sem resolver o conflito.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Estrutura do Projeto -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Estrutura do TechStoreDB</h2>
+                    <p>O projeto será composto por <strong>5 tabelas principais</strong>, suficientes para representar uma loja de tecnologia com conceitos importantes de banco de dados relacional.</p>
+
+                    <table style="margin-top: var(--spacing-lg);">
+                        <thead>
+                            <tr>
+                                <th>Tabela</th>
+                                <th>Finalidade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Categorias</strong></td>
+                                <td>Armazena grupos de produtos: Notebooks, Periféricos, Impressão, Redes, Acessórios</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Clientes</strong></td>
+                                <td>Dados das pessoas que compram na loja (nome, cidade, telefone, email)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Produtos</strong></td>
+                                <td>Produtos vendidos e seus relacionamentos com categorias</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Vendas</strong></td>
+                                <td>Dados principais de cada venda, relacionados com clientes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ItensVenda</strong></td>
+                                <td>Produtos em cada venda (permite múltiplos itens por venda)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 6: Relacionamentos -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Relacionamentos entre Tabelas</h2>
+                    <p>O relacionamento conecta as informações e faz o banco "entender" como os dados se relacionam.</p>
+
+                    <table style="margin-top: var(--spacing-md);">
+                        <thead>
+                            <tr>
+                                <th>Relacionamento</th>
+                                <th>Como Entender</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Categorias → Produtos</strong></td>
+                                <td>Uma categoria pode possuir vários produtos</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Clientes → Vendas</strong></td>
+                                <td>Um cliente pode realizar várias vendas</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Vendas → ItensVenda</strong></td>
+                                <td>Uma venda pode possuir vários itens</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Produtos → ItensVenda</strong></td>
+                                <td>Um produto pode aparecer em vários itens de venda</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="highlight-box" style="margin-top: var(--spacing-lg);">
+                        <strong>💡 Visualize assim:</strong> Um cliente (1) realiza várias vendas (∞). Cada venda (1) contém vários itens (∞). Cada item (∞) refere-se a um produto (1) e categoria (1).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Preparação do Ambiente -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Preparação do Ambiente</h2>
+                    <p>Antes de criar tabelas, é necessário preparar o ambiente de trabalho no MySQL.</p>
+
+                    <h3 style="margin-top: var(--spacing-lg);">1. Remover banco antigo (se existir)</h3>
+                    <div class="code-block">DROP DATABASE IF EXISTS TechStoreDB;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">2. Criar novo banco com suporte a acentos</h3>
+                    <div class="code-block">CREATE DATABASE TechStoreDB
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">3. Selecionar o banco para uso</h3>
+                    <div class="code-block">USE TechStoreDB;</div>
+
+                    <div class="danger-box">
+                        <strong>⚠ Cuidado:</strong> DROP DATABASE apaga o banco inteiro! Use apenas em ambiente de teste ou laboratório. Em banco real, use com extrema cautela.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Tipos de Dados -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Tipos de Dados</h2>
+                    <p>Cada campo da tabela precisa ter um tipo de dado que informa ao banco qual espécie de informação será armazenada.</p>
+
+                    <table style="margin-top: var(--spacing-md);">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Uso</th>
+                                <th>Exemplo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>INT</strong></td>
+                                <td>Números inteiros</td>
+                                <td>IdCliente, Estoque, Quantidade</td>
+                            </tr>
+                            <tr>
+                                <td><strong>VARCHAR(n)</strong></td>
+                                <td>Texto de tamanho variável</td>
+                                <td>Nome, Cidade, Email</td>
+                            </tr>
+                            <tr>
+                                <td><strong>DECIMAL(10,2)</strong></td>
+                                <td>Números com casas decimais (financeiro)</td>
+                                <td>Preço, ValorTotal, Subtotal</td>
+                            </tr>
+                            <tr>
+                                <td><strong>DATE</strong></td>
+                                <td>Data no formato ano-mês-dia</td>
+                                <td>DataVenda, DataNascimento</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CHAR(1)</strong></td>
+                                <td>Texto de tamanho fixo</td>
+                                <td>Ativo (S/N), Status</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="success-box">
+                        <strong>✓ Dica:</strong> Use VARCHAR para textos de comprimento variável (nomes, descrições) e DECIMAL para valores de dinheiro (evita erros de arredondamento).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: CREATE TABLE Básico -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Criação de Tabelas</h2>
+                    <p>O comando CREATE TABLE define a estrutura, campos, tipos e regras.</p>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Estrutura Geral</h3>
+                    <div class="code-block">CREATE TABLE NomeDaTabela (
+    Campo1 TipoDeDado Regras,
+    Campo2 TipoDeDado Regras
+);</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Exemplo: Tabela Categorias</h3>
+                    <div class="code-block">CREATE TABLE Categorias (
+    IdCategoria INT PRIMARY KEY AUTO_INCREMENT,
+    NomeCategoria VARCHAR(100) NOT NULL,
+    Descricao VARCHAR(255)
+);</div>
+
+                    <p class="code-label">NOT NULL = obrigatório | AUTO_INCREMENT = numeração automática</p>
+                </div>
+            </div>
+
+            <!-- Slide 10: Regras de Campo -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Regras de Campo</h2>
+                    <p>Além do tipo, cada campo pode ter regras que garantem a qualidade dos dados.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">NOT NULL</h3>
+                    <p>O campo não pode ficar vazio. Use para informações obrigatórias.</p>
+                    <div class="code-block">Nome VARCHAR(100) NOT NULL</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">DEFAULT</h3>
+                    <p>Define um valor padrão. Se nenhum valor for informado, o banco preenche automaticamente.</p>
+                    <div class="code-block">StatusCliente VARCHAR(30) DEFAULT 'Ativo'</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">AUTO_INCREMENT</h3>
+                    <p>O banco gera automaticamente um número sequencial para cada novo registro.</p>
+                    <div class="code-block">IdCliente INT PRIMARY KEY AUTO_INCREMENT</div>
+                    <p class="code-label">💡 Não precisa informar IdCliente no INSERT, o banco gera automaticamente!</p>
+                </div>
+            </div>
+
+            <!-- Slide 11: Chaves na Prática -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Chaves na Prática</h2>
+                    
+                    <h3>Tabela Produtos com Chave Estrangeira</h3>
+                    <div class="code-block">CREATE TABLE Produtos (
+    IdProduto INT PRIMARY KEY AUTO_INCREMENT,
+    NomeProduto VARCHAR(150) NOT NULL,
+    IdCategoria INT NOT NULL,
+    Preco DECIMAL(10, 2) NOT NULL,
+    Estoque INT DEFAULT 0,
+    FOREIGN KEY (IdCategoria) REFERENCES Categorias(IdCategoria)
+);</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">O que Acontece?</h3>
+                    <ul>
+                        <li>IdProduto identifica cada produto (chave primária)</li>
+                        <li>IdCategoria vincula o produto a uma categoria (chave estrangeira)</li>
+                        <li>Banco recusa inserir produto com categoria inexistente</li>
+                        <li>Banco impede deletar categoria com produtos</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 12: Exemplo Completo de Tabelas -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Exemplo Completo: Tabela Clientes</h2>
+                    
+                    <div class="code-block">CREATE TABLE Clientes (
+    IdCliente INT PRIMARY KEY AUTO_INCREMENT,
+    Nome VARCHAR(150) NOT NULL,
+    Cidade VARCHAR(100),
+    Telefone VARCHAR(20),
+    Email VARCHAR(100),
+    StatusCliente VARCHAR(30) DEFAULT 'Ativo',
+    DataCadastro DATE DEFAULT CURDATE()
+);</div>
+
+                    <div class="success-box" style="margin-top: var(--spacing-lg);">
+                        <strong>✓ Observe:</strong>
+                        <ul style="list-style: none; padding-left: 0; margin-top: var(--spacing-sm);">
+                            <li>✓ IdCliente é chave primária e auto_increment</li>
+                            <li>✓ Nome é obrigatório (NOT NULL)</li>
+                            <li>✓ Telefone e Email são opcionais</li>
+                            <li>✓ StatusCliente tem padrão 'Ativo'</li>
+                            <li>✓ DataCadastro preenchida automaticamente</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: INSERT INTO -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Inserção de Dados - INSERT</h2>
+                    <p>O comando INSERT INTO cadastra registros em uma tabela.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Inserção Simples</h3>
+                    <div class="code-block">INSERT INTO Clientes
+(Nome, Cidade, Telefone, Email, StatusCliente)
+VALUES
+('Maria Helena', 'Belo Horizonte', NULL, 'maria@email.com', 'Ativo');</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Inserção Múltipla</h3>
+                    <div class="code-block">INSERT INTO Categorias (NomeCategoria, Descricao)
+VALUES
+('Notebooks', 'Computadores portáteis'),
+('Periféricos', 'Mouse, teclado e monitor'),
+('Redes', 'Equipamentos de rede');</div>
+
+                    <div class="highlight-box">
+                        <strong>💡 NULL sem aspas:</strong> Representa ausência de valor. Diferente de "NULL" (texto) ou "" (vazio).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 14: SELECT Básico -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Consultas com SELECT</h2>
+                    <p>O comando SELECT consulta dados armazenados nas tabelas.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Todos os campos</h3>
+                    <div class="code-block">SELECT * FROM Clientes;</div>
+                    <p class="code-label">O asterisco (*) significa "todos os campos"</p>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Campos específicos</h3>
+                    <div class="code-block">SELECT Nome, Cidade, Email FROM Clientes;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Com apelido (alias)</h3>
+                    <div class="code-block">SELECT Nome AS NomeDoCliente, Cidade FROM Clientes;</div>
+
+                    <div class="success-box">
+                        <strong>✓ Boa prática:</strong> Evite SELECT * em tabelas grandes. Melhora leitura e eficiência.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: ORDER BY e DISTINCT -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Ordenação e Valores Únicos</h2>
+                    
+                    <h3>ORDER BY - Organizando Resultados</h3>
+                    <div class="code-block">SELECT * FROM Produtos ORDER BY Preco DESC;</div>
+                    <p class="code-label">DESC = decrescente | ASC = crescente (padrão)</p>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Múltiplos campos</h3>
+                    <div class="code-block">SELECT * FROM Clientes
+ORDER BY Cidade ASC, Nome ASC;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">DISTINCT - Valores Únicos</h3>
+                    <div class="code-block">SELECT DISTINCT Cidade FROM Clientes;</div>
+                    <p class="code-label">Remove repetições - mostra cada cidade uma única vez</p>
+
+                    <div class="success-box">
+                        <strong>✓ Uso comum:</strong> "Quais cidades temos clientes?" ou "Quais categorias de produtos existem?"
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 16: Resumo PARTE 1 -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Resumo - Parte 1</h2>
+                    <p>Cobrimos os fundamentos: criação, estrutura e consultas básicas.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">O que aprendemos:</h3>
+                    <ul>
+                        <li><strong>Conceitos:</strong> Banco de dados, tabelas, chaves primárias e estrangeiras</li>
+                        <li><strong>Estrutura:</strong> 5 tabelas do TechStoreDB e seus relacionamentos</li>
+                        <li><strong>Ambiente:</strong> Preparação do banco, tipos de dados</li>
+                        <li><strong>Criação:</strong> CREATE TABLE com regras de campo</li>
+                        <li><strong>Operações:</strong> INSERT (inserir) e SELECT básico (consultar)</li>
+                        <li><strong>Organização:</strong> ORDER BY (ordenar) e DISTINCT (valores únicos)</li>
+                    </ul>
+
+                    <div class="success-box" style="margin-top: var(--spacing-lg);">
+                        <strong>✓ Objetivo até aqui:</strong> Conseguir criar um banco completo, inserir dados e fazer consultas simples.
+                    </div>
+                </div>
+            </div>
+
+            <!-- DIVISOR - FIM PARTE 1 -->
+            <div class="slide slide-hero bloco-divisor">
+                <div class="slide-content" style="text-align: center; color: var(--color-white);">
+                    <h2 class="slide-title">FIM - PARTE 1</h2>
+                    <div class="bloco-badge">PAUSA / INTERVALO</div>
+                    <div class="bloco-info">
+                        <p style="margin-bottom: var(--spacing-lg);">Fundamentos e Criação de Banco</p>
+                        <p style="font-size: 1rem; color: rgba(255, 255, 255, 0.8);">Próximo: Consultas Avançadas, Filtros e Segurança</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== PARTE 2 ==================== -->
+
+            <!-- ABERTURA PARTE 2 -->
+            <div class="slide slide-hero bloco-divisor">
+                <div class="slide-content" style="text-align: center; color: var(--color-white);">
+                    <h2 class="slide-title">PARTE 2</h2>
+                    <div class="bloco-badge">CONTINUAÇÃO</div>
+                    <div class="bloco-info">
+                        <p style="margin-bottom: var(--spacing-lg);">Consultas Avançadas, Segurança e Boas Práticas</p>
+                        <p style="font-size: 1rem; color: rgba(255, 255, 255, 0.8);">Avançamos para operações mais complexas e responsáveis</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 19: Filtros com WHERE -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Filtros com WHERE</h2>
+                    <p>WHERE filtra registros que atendem a uma condição. Sem WHERE, o comando afeta todos os registros.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Produtos com preço acima de 1000</h3>
+                    <div class="code-block">SELECT * FROM Produtos WHERE Preco >= 1000;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Clientes de uma cidade específica</h3>
+                    <div class="code-block">SELECT * FROM Clientes WHERE Cidade = 'Belo Horizonte';</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Operadores de Comparação</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Operador</th>
+                                <th>Significado</th>
+                                <th>Exemplo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>=</td>
+                                <td>Igual a</td>
+                                <td>Cidade = 'São Paulo'</td>
+                            </tr>
+                            <tr>
+                                <td>>, <, >=, <=</td>
+                                <td>Comparação numérica</td>
+                                <td>Preco > 500</td>
+                            </tr>
+                            <tr>
+                                <td><> ou !=</td>
+                                <td>Diferente de</td>
+                                <td>Status <> 'Inativo'</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 20: Operadores Lógicos -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Operadores Lógicos: AND, OR, NOT</h2>
+                    <p>Permitem combinar múltiplas condições em um WHERE.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">AND - Todas as condições devem ser verdadeiras</h3>
+                    <div class="code-block">SELECT * FROM Produtos
+WHERE Ativo = 'S' AND Estoque > 0 AND Preco < 500;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">OR - Basta uma condição ser verdadeira</h3>
+                    <div class="code-block">SELECT * FROM Clientes
+WHERE Cidade = 'Belo Horizonte' OR Cidade = 'Contagem';</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">NOT - Inverte a condição</h3>
+                    <div class="code-block">SELECT * FROM Produtos WHERE NOT Ativo = 'S';</div>
+
+                    <div class="danger-box">
+                        <strong>⚠ Segurança:</strong> Sempre use WHERE em UPDATE ou DELETE! Sem WHERE, você altera ou deleta TODOS os registros.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 21: LIKE e IS NULL -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Buscas: LIKE e IS NULL</h2>
+                    
+                    <h3>LIKE para Buscas de Texto</h3>
+                    <div class="code-block">SELECT * FROM Clientes WHERE Nome LIKE 'M%';
+SELECT * FROM Produtos WHERE NomeProduto LIKE '%Notebook%';
+SELECT * FROM Clientes WHERE Email LIKE '%@gmail.com';</div>
+
+                    <table style="margin-top: var(--spacing-md);">
+                        <thead>
+                            <tr>
+                                <th>Padrão</th>
+                                <th>Significado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>'M%'</td>
+                                <td>Começa com M</td>
+                            </tr>
+                            <tr>
+                                <td>'%a'</td>
+                                <td>Termina com a</td>
+                            </tr>
+                            <tr>
+                                <td>'%Notebook%'</td>
+                                <td>Contém "Notebook"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: var(--spacing-lg);">IS NULL - Valores Vazios</h3>
+                    <div class="code-block">SELECT * FROM Clientes WHERE Telefone IS NULL;
+SELECT * FROM Clientes WHERE Email IS NOT NULL;</div>
+
+                    <div class="danger-box">
+                        <strong>⚠ Erro comum:</strong> NÃO use = NULL. Correto: IS NULL
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 22: Resumo Filtros -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Resumo: Filtros Aprendidos</h2>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo de Filtro</th>
+                                <th>Quando Usar</th>
+                                <th>Exemplo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>WHERE simples</strong></td>
+                                <td>Comparação de um valor</td>
+                                <td>WHERE Preco > 1000</td>
+                            </tr>
+                            <tr>
+                                <td><strong>AND/OR</strong></td>
+                                <td>Múltiplas condições</td>
+                                <td>WHERE Ativo='S' AND Preco<500</td>
+                            </tr>
+                            <tr>
+                                <td><strong>LIKE</strong></td>
+                                <td>Buscar partes de texto</td>
+                                <td>WHERE Nome LIKE 'M%'</td>
+                            </tr>
+                            <tr>
+                                <td><strong>IS NULL</strong></td>
+                                <td>Campos vazios</td>
+                                <td>WHERE Telefone IS NULL</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="highlight-box" style="margin-top: var(--spacing-lg);">
+                        <strong>💡 Dica de Prática:</strong> Faça consultas variadas com o TechStoreDB. Comece simples (um WHERE) e vá aumentando a complexidade (AND, OR).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 23: Funções Agregadas -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Funções Agregadas</h2>
+                    <p>Realizam cálculos sobre conjuntos de registros. Essenciais para relatórios.</p>
+
+                    <table style="margin-top: var(--spacing-md);">
+                        <thead>
+                            <tr>
+                                <th>Função</th>
+                                <th>O que faz</th>
+                                <th>Exemplo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>COUNT</strong></td>
+                                <td>Conta registros</td>
+                                <td>Total de clientes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SUM</strong></td>
+                                <td>Soma valores</td>
+                                <td>Total vendido</td>
+                            </tr>
+                            <tr>
+                                <td><strong>AVG</strong></td>
+                                <td>Média</td>
+                                <td>Preço médio</td>
+                            </tr>
+                            <tr>
+                                <td><strong>MIN / MAX</strong></td>
+                                <td>Menor / Maior valor</td>
+                                <td>Produto mais barato/caro</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Exemplos Práticos</h3>
+                    <div class="code-block">SELECT COUNT(*) AS TotalClientes FROM Clientes;
+SELECT SUM(ValorTotal) AS TotalVendido FROM Vendas;
+SELECT AVG(Preco) AS PrecoMedio FROM Produtos;
+SELECT MIN(Preco) AS MenorPreco, MAX(Preco) AS MaiorPreco FROM Produtos;</div>
+                </div>
+            </div>
+
+            <!-- Slide 24: GROUP BY e HAVING -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Agrupamento: GROUP BY e HAVING</h2>
+                    <p>GROUP BY agrupa registros. HAVING filtra os grupos resultantes.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">GROUP BY - Agrupar por um campo</h3>
+                    <div class="code-block">SELECT Cidade, COUNT(*) AS TotalClientes
+FROM Clientes
+GROUP BY Cidade;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">HAVING - Filtrar grupos</h3>
+                    <div class="code-block">SELECT Cidade, COUNT(*) AS TotalClientes
+FROM Clientes
+GROUP BY Cidade
+HAVING COUNT(*) > 2;</div>
+                    <p class="code-label">Mostra apenas cidades com mais de 2 clientes</p>
+
+                    <div class="highlight-box">
+                        <strong>WHERE vs HAVING:</strong><br>
+                        WHERE filtra registros ANTES do agrupamento<br>
+                        HAVING filtra grupos DEPOIS do agrupamento
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 25: JOIN -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">JOIN - Unindo Tabelas</h2>
+                    <p>JOIN junta informações de duas ou mais tabelas relacionadas.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Produtos com nomes de categorias</h3>
+                    <div class="code-block">SELECT P.NomeProduto, C.NomeCategoria, P.Preco
+FROM Produtos P
+INNER JOIN Categorias C ON P.IdCategoria = C.IdCategoria;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Vendas com nomes de clientes</h3>
+                    <div class="code-block">SELECT V.IdVenda, CL.Nome AS NomeCliente, 
+       V.DataVenda, V.ValorTotal
+FROM Vendas V
+INNER JOIN Clientes CL ON V.IdCliente = CL.IdCliente;</div>
+
+                    <div class="success-box">
+                        <strong>✓ Apelidos (aliases) ajudam:</strong><br>
+                        P = Produtos | C = Categorias | V = Vendas | CL = Clientes<br>
+                        Deixam consultas maiores mais curtas e legíveis.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 26: Subconsultas -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Subconsultas</h2>
+                    <p>Um SELECT dentro de outro SELECT. Muito poderosa para consultas complexas.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Produtos acima da média</h3>
+                    <div class="code-block">SELECT * FROM Produtos
+WHERE Preco > (SELECT AVG(Preco) FROM Produtos);</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Clientes que já compraram (IN)</h3>
+                    <div class="code-block">SELECT * FROM Clientes
+WHERE IdCliente IN (SELECT IdCliente FROM Vendas);</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Clientes que NUNCA compraram (NOT IN)</h3>
+                    <div class="code-block">SELECT * FROM Clientes
+WHERE IdCliente NOT IN (SELECT IdCliente FROM Vendas);</div>
+
+                    <div class="success-box">
+                        <strong>✓ Operadores:</strong>
+                        <ul style="list-style: none; padding: 0; margin-top: var(--spacing-sm);">
+                            <li>✓ IN → valor está no conjunto</li>
+                            <li>✓ NOT IN → valor não está no conjunto</li>
+                            <li>✓ EXISTS → existe pelo menos um registro</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 27: Resumo Consultas Avançadas -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Resumo: Consultas Avançadas</h2>
+                    
+                    <h3>Técnicas Aprendidas:</h3>
+                    <ul>
+                        <li><strong>Funções Agregadas:</strong> COUNT, SUM, AVG, MIN, MAX para cálculos</li>
+                        <li><strong>GROUP BY:</strong> Agrupar registros por um campo</li>
+                        <li><strong>HAVING:</strong> Filtrar grupos após agrupamento</li>
+                        <li><strong>JOIN:</strong> Unir dados de múltiplas tabelas relacionadas</li>
+                        <li><strong>Subconsultas:</strong> Usar resultado de um SELECT em outro SELECT</li>
+                    </ul>
+
+                    <div class="highlight-box" style="margin-top: var(--spacing-lg);">
+                        <strong>🎯 Nível:</strong> Agora você consegue fazer consultas profissionais, analisar dados e gerar relatórios!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 28: UPDATE com Segurança -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Alteração Segura: UPDATE</h2>
+                    <p>UPDATE altera dados já cadastrados. Exige MUITA cautela!</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Procedimento Seguro (3 passos)</h3>
+                    <div class="code-block">-- 1. CONSULTE primeiro
+SELECT * FROM Produtos WHERE IdProduto = 3;
+
+-- 2. ALTERE com WHERE específico
+UPDATE Produtos SET Preco = 95.00 WHERE IdProduto = 3;
+
+-- 3. VERIFIQUE o resultado
+SELECT * FROM Produtos WHERE IdProduto = 3;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">UPDATE com cálculo</h3>
+                    <div class="code-block">UPDATE Produtos SET Preco = Preco * 1.10
+WHERE IdCategoria = 2;</div>
+
+                    <div class="danger-box">
+                        <strong>⚠⚠⚠ CRÍTICO:</strong> UPDATE sem WHERE altera TODOS os registros!<br>
+                        "UPDATE Produtos SET Preco = 1.00;" → todos viram R$ 1,00!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 29: DELETE com Segurança -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Exclusão Segura: DELETE</h2>
+                    <p>DELETE remove registros. Usar com responsabilidade máxima!</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Procedimento Seguro (3 passos)</h3>
+                    <div class="code-block">-- 1. CONSULTE o registro
+SELECT * FROM Produtos WHERE IdProduto = 11;
+
+-- 2. DELETE com WHERE específico
+DELETE FROM Produtos WHERE IdProduto = 11;
+
+-- 3. CONFIRME que foi removido
+SELECT * FROM Produtos WHERE IdProduto = 11;</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Deletar por condição</h3>
+                    <div class="code-block">DELETE FROM Produtos WHERE Ativo = 'N';</div>
+
+                    <div class="danger-box">
+                        <strong>⚠⚠⚠ PERIGO MÁXIMO:</strong> DELETE sem WHERE apaga tudo!<br>
+                        "DELETE FROM Clientes;" → TODOS os clientes desaparecem!<br>
+                        Em banco real: prejuízo operacional, financeiro e jurídico.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 30: Transações -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Transações - Segurança Máxima</h2>
+                    <p>Transação é um bloco controlado. Permite testar alterações e decidir se confirma ou desfaz.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Comandos Principais</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Comando</th>
+                                <th>Função</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>START TRANSACTION</strong></td>
+                                <td>Inicia uma transação</td>
+                            </tr>
+                            <tr>
+                                <td><strong>COMMIT</strong></td>
+                                <td>Confirma permanentemente</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ROLLBACK</strong></td>
+                                <td>Desfaz tudo</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Exemplo: Testar e Desfazer</h3>
+                    <div class="code-block">START TRANSACTION;
+UPDATE Produtos SET Preco = 9999.00 WHERE IdProduto = 5;
+SELECT * FROM Produtos WHERE IdProduto = 5;
+ROLLBACK;  -- Desfaz! Volta ao valor anterior</div>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Exemplo: Testar e Confirmar</h3>
+                    <div class="code-block">START TRANSACTION;
+UPDATE Produtos SET Estoque = Estoque - 1 WHERE IdProduto = 1;
+COMMIT;  -- Confirma! Agora é permanente</div>
+                </div>
+            </div>
+
+            <!-- Slide 31: Boas Práticas -->
+            <div class="slide content">
+                <div class="slide-content">
+                    <h2 class="slide-title">Boas Práticas</h2>
+                    <p>Diferencia quem apenas executa comandos de quem administra dados com responsabilidade.</p>
+
+                    <h3 style="margin-top: var(--spacing-md);">Sempre Fazer</h3>
+                    <ul style="margin-bottom: var(--spacing-md);">
+                        <li>Defina chave primária em todas as tabelas</li>
+                        <li>Use chave estrangeira para relacionamentos</li>
+                        <li>Use tipos de dados apropriados (DECIMAL para dinheiro)</li>
+                        <li>Execute SELECT antes de UPDATE ou DELETE</li>
+                        <li>Sempre use WHERE em UPDATE/DELETE</li>
+                        <li>Use transações para alterações importantes</li>
+                    </ul>
+
+                    <h3 style="margin-top: var(--spacing-lg);">Erros Críticos a Evitar</h3>
+                    <ul>
+                        <li>Esquecer WHERE em UPDATE/DELETE</li>
+                        <li>Usar = NULL (correto: IS NULL)</li>
+                        <li>Esquecer aspas em textos</li>
+                        <li>Usar vírgula em valores decimais</li>
+                        <li>Executar comandos no banco errado</li>
+                    </ul>
+
+                    <div class="success-box" style="margin-top: var(--spacing-lg);">
+                        <strong>✓ Mentalidade Segura:</strong><br>
+                        1. Consulte (SELECT)<br>
+                        2. Confira (veja o resultado)<br>
+                        3. Altere/Delete (com WHERE!)<br>
+                        4. Verifique novamente (SELECT)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 32: Conclusão -->
+            <div class="slide slide-hero" style="background: linear-gradient(135deg, var(--color-primary) 0%, #2d5a8e 100%); color: var(--color-white);">
+                <div class="slide-content" style="text-align: center; color: var(--color-white);">
+                    <h2 class="slide-title" style="color: var(--color-accent);">Mensagem Final</h2>
+                    
+                    <div style="font-size: 1.2rem; line-height: 2; margin: var(--spacing-xl) 0;">
+                        <p style="margin-bottom: var(--spacing-lg);">Antes de <strong>alterar</strong> qualquer informação, <strong>consulte</strong>.</p>
+                        <p style="margin-bottom: var(--spacing-lg);">Antes de <strong>confirmar</strong>, <strong>confira</strong>.</p>
+                        <p style="margin-bottom: var(--spacing-lg);">Antes de executar em <strong>banco real</strong>, <strong>tenha certeza</strong>.</p>
+                    </div>
+
+                    <p style="font-size: 1.1rem; font-style: italic; color: rgba(255, 255, 255, 0.9);">Essa postura diferencia quem apenas executa comandos<br>de quem administra dados com responsabilidade.</p>
+
+                    <div style="margin-top: var(--spacing-xl); padding-top: var(--spacing-xl); border-top: 2px solid var(--color-accent);">
+                        <p style="font-size: 1rem; color: rgba(255, 255, 255, 0.8);">Professor Reinaldo Rodrigues<br>Administração de Banco de Dados<br>MySQL / MySQL Workbench</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Navegação -->
+        <div class="nav-footer">
+            <button class="nav-button" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+            <span class="slide-counter">
+                Slide <span id="currentSlide">1</span> de <span id="totalSlides">32</span>
+            </span>
+            <button class="index-toggle" id="indexBtn" onclick="toggleIndex()">≡ Índice</button>
+            <button class="nav-button" id="nextBtn" onclick="changeSlide(1)">Próximo →</button>
+        </div>
+
+        <!-- Modal de Índice -->
+        <div class="index-modal" id="indexModal">
+            <button class="index-modal-close" onclick="toggleIndex()">×</button>
+            <div class="index-modal-content">
+                <h2 style="margin-bottom: var(--spacing-lg); color: var(--color-primary);">Navegação Rápida</h2>
+                <div class="index-grid" id="indexFull">
+                    <div class="index-item" data-slide="1">
+                        <span class="index-item-number">0</span>
+                        <span class="index-item-title">Abertura</span>
+                    </div>
+                    <div class="index-item" data-slide="2">
+                        <span class="index-item-number">0</span>
+                        <span class="index-item-title">Conteúdo da Aula</span>
+                    </div>
+                    <div style="grid-column: 1/-1; padding: var(--spacing-md); background: #f0f0f0; border-radius: 8px; text-align: center; font-weight: 600; color: var(--color-primary);">
+                        ✦ PARTE 1 - Fundamentos e Criação
+                    </div>
+                    <div class="index-item" data-slide="3">
+                        <span class="index-item-number">1</span>
+                        <span class="index-item-title">Conceitos Fundamentais</span>
+                    </div>
+                    <div class="index-item" data-slide="4">
+                        <span class="index-item-number">2</span>
+                        <span class="index-item-title">Chaves Primárias e Estrangeiras</span>
+                    </div>
+                    <div class="index-item" data-slide="5">
+                        <span class="index-item-number">3</span>
+                        <span class="index-item-title">Estrutura do TechStoreDB</span>
+                    </div>
+                    <div class="index-item" data-slide="6">
+                        <span class="index-item-number">4</span>
+                        <span class="index-item-title">Relacionamentos</span>
+                    </div>
+                    <div class="index-item" data-slide="7">
+                        <span class="index-item-number">5</span>
+                        <span class="index-item-title">Preparação do Ambiente</span>
+                    </div>
+                    <div class="index-item" data-slide="8">
+                        <span class="index-item-number">6</span>
+                        <span class="index-item-title">Tipos de Dados</span>
+                    </div>
+                    <div class="index-item" data-slide="9">
+                        <span class="index-item-number">7</span>
+                        <span class="index-item-title">CREATE TABLE</span>
+                    </div>
+                    <div class="index-item" data-slide="10">
+                        <span class="index-item-number">8</span>
+                        <span class="index-item-title">Regras de Campo</span>
+                    </div>
+                    <div class="index-item" data-slide="11">
+                        <span class="index-item-number">9</span>
+                        <span class="index-item-title">Chaves na Prática</span>
+                    </div>
+                    <div class="index-item" data-slide="12">
+                        <span class="index-item-number">10</span>
+                        <span class="index-item-title">Tabela Clientes Completa</span>
+                    </div>
+                    <div class="index-item" data-slide="13">
+                        <span class="index-item-number">11</span>
+                        <span class="index-item-title">INSERT INTO</span>
+                    </div>
+                    <div class="index-item" data-slide="14">
+                        <span class="index-item-number">12</span>
+                        <span class="index-item-title">SELECT Básico</span>
+                    </div>
+                    <div class="index-item" data-slide="15">
+                        <span class="index-item-number">13</span>
+                        <span class="index-item-title">ORDER BY e DISTINCT</span>
+                    </div>
+                    <div class="index-item" data-slide="16">
+                        <span class="index-item-number">14</span>
+                        <span class="index-item-title">Resumo PARTE 1</span>
+                    </div>
+                    <div style="grid-column: 1/-1; padding: var(--spacing-md); background: #f0f0f0; border-radius: 8px; text-align: center; font-weight: 600; color: var(--color-primary);">
+                        ✦ PARTE 2 - Consultas Avançadas e Segurança
+                    </div>
+                    <div class="index-item" data-slide="18">
+                        <span class="index-item-number">15</span>
+                        <span class="index-item-title">WHERE - Filtros</span>
+                    </div>
+                    <div class="index-item" data-slide="19">
+                        <span class="index-item-number">16</span>
+                        <span class="index-item-title">Operadores Lógicos</span>
+                    </div>
+                    <div class="index-item" data-slide="20">
+                        <span class="index-item-number">17</span>
+                        <span class="index-item-title">LIKE e IS NULL</span>
+                    </div>
+                    <div class="index-item" data-slide="21">
+                        <span class="index-item-number">18</span>
+                        <span class="index-item-title">Resumo: Filtros</span>
+                    </div>
+                    <div class="index-item" data-slide="22">
+                        <span class="index-item-number">19</span>
+                        <span class="index-item-title">Funções Agregadas</span>
+                    </div>
+                    <div class="index-item" data-slide="23">
+                        <span class="index-item-number">20</span>
+                        <span class="index-item-title">GROUP BY e HAVING</span>
+                    </div>
+                    <div class="index-item" data-slide="24">
+                        <span class="index-item-number">21</span>
+                        <span class="index-item-title">JOIN</span>
+                    </div>
+                    <div class="index-item" data-slide="25">
+                        <span class="index-item-number">22</span>
+                        <span class="index-item-title">Subconsultas</span>
+                    </div>
+                    <div class="index-item" data-slide="26">
+                        <span class="index-item-number">23</span>
+                        <span class="index-item-title">Resumo: Consultas Avançadas</span>
+                    </div>
+                    <div class="index-item" data-slide="27">
+                        <span class="index-item-number">24</span>
+                        <span class="index-item-title">UPDATE Seguro</span>
+                    </div>
+                    <div class="index-item" data-slide="28">
+                        <span class="index-item-number">25</span>
+                        <span class="index-item-title">DELETE Seguro</span>
+                    </div>
+                    <div class="index-item" data-slide="29">
+                        <span class="index-item-number">26</span>
+                        <span class="index-item-title">Transações</span>
+                    </div>
+                    <div class="index-item" data-slide="30">
+                        <span class="index-item-number">27</span>
+                        <span class="index-item-title">Boas Práticas</span>
+                    </div>
+                    <div class="index-item" data-slide="31">
+                        <span class="index-item-number">28</span>
+                        <span class="index-item-title">Conclusão</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+
+        function showSlide(n) {
+            const slides = document.querySelectorAll('.slide');
+            
+            if (n > totalSlides) currentSlide = totalSlides;
+            if (n < 1) currentSlide = 1;
+            
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+            
+            slides[currentSlide - 1].classList.add('active');
+            
+            document.getElementById('currentSlide').textContent = currentSlide;
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+            
+            document.querySelector('.slides-wrapper').scrollTop = 0;
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            showSlide(currentSlide);
+        }
+
+        function toggleIndex() {
+            document.getElementById('indexModal').classList.toggle('active');
+        }
+
+        document.querySelectorAll('.index-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const slideNum = parseInt(this.getAttribute('data-slide'));
+                currentSlide = slideNum;
+                showSlide(currentSlide);
+                toggleIndex();
+            });
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') changeSlide(-1);
+            if (event.key === 'ArrowRight') changeSlide(1);
+            if (event.key === 'Escape') {
+                if (document.getElementById('indexModal').classList.contains('active')) {
+                    toggleIndex();
+                }
+            }
+        });
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
